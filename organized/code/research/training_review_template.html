@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Sentinel-2 training review — batch 1</title>
+<style>
+body{font:16px system-ui;margin:24px auto;max-width:1250px;padding:0 18px;background:#f5f7fa;color:#172435}
+header,main{background:white;padding:20px;border-radius:12px;margin-bottom:18px}h1{margin-top:0}
+button,select,input{font:inherit;padding:8px;margin:4px}button{cursor:pointer}label{display:block;margin:10px 0}
+.images,.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.images img{width:100%;max-height:440px;object-fit:contain;background:#142333}
+figure{margin:0}figcaption{padding:8px}.controls label{display:inline-block;margin-right:15px}.fields select{display:block;max-width:100%}
+textarea{width:98%;height:70px;font:inherit}.status{font-weight:600}.muted{color:#536070;font-size:14px}
+@media(max-width:700px){.images,.fields{grid-template-columns:1fr}}
+</style>
+<header><h1>What changed inside the marked region?</h1>
+<p>Review the images without model predictions. These are candidate regions, not verified changes. Start with the <b>eight Bordeaux examples</b>.</p>
+<p><b>Vegetation appearance change</b>: color/greenness or crop appearance changes without clear structural development. <b>Built-environment change</b>: visible buildings, roads, paving, demolition or land reclamation. <b>Other surface change</b>: clearing, vegetation loss, water changes or exposed ground without enough evidence of urban development. <b>No observable change</b>: the marked area looks unchanged. Choose <b>uncertain</b> when the imagery cannot resolve the difference.</p>
+<p>Vegetation → bare ground alone does not establish urban development. A region can remain in the same land-cover class while its structure changes. Use wider context and the overlay control when helpful.</p>
+<button id="download">Download labels (JSON)</button><button id="csv">Download CSV</button>
+<label>Restore labels for this batch: <input id="restore" type="file" accept=".json"></label>
+<p id="saveStatus" class="muted">Download your JSON before closing. Browser autosave is a convenience.</p></header>
+<main><button id="prev">Previous</button><select id="jump" aria-label="Choose region"></select><button id="next">Next</button><button id="unreviewed">Next unreviewed</button>
+<p id="progress" class="status"></p><h2 id="title"></h2>
+<div class="controls"><label><input id="wide" type="checkbox"> Wider scene context</label><label><input id="overlay" type="checkbox" checked> Mark region on both dates</label><label>Overlay opacity <input id="opacity" type="range" min="0" max="0.8" step="0.05" value="0.4"></label></div>
+<div class="images"><figure><img id="before" alt="Before crop"><figcaption>Before</figcaption></figure><figure><img id="after" alt="After crop"><figcaption>After — same marked pixels</figcaption></figure></div>
+<div class="fields"><label>1. Change type — required<select id="change_type"></select></label><label>2. Confidence — required<select id="confidence"></select></label><label>Region cover before — optional<select id="region_before"></select></label><label>Region cover after — optional<select id="region_after"></select></label></div>
+<label>Notes — what you can see, ambiguity, or additional reference evidence<textarea id="notes"></textarea></label>
+<p class="muted">Both dates are shown on the same grid and display scale. Native imagery is 10 m; zooming or wider context does not add sensor detail. Labels apply only to the marked region. The optional land-cover fields do not describe the whole crop.</p>
+</main>
+<script>
+const DATA=__DATA__;
+const types={'built_environment_change':'Built-environment change','vegetation_appearance_change':'Vegetation appearance change','other_surface_change':'Other surface change','no_observable_change':'No observable change','uncertain':'Uncertain'};
+const covers=['built_up','vegetation','water','bare_ground','agriculture','paved_surface','mixed_land_cover','unknown'];
+const editable=['change_type','confidence','region_before','region_after','notes'];
+const $=id=>document.getElementById(id);
+let index=0,generation=0;
+let rows=DATA.regions.map(r=>({id:r.id,city:r.city,original_split:'train',...Object.fromEntries(editable.map(k=>[k,'']))}));
+const storeKey='vlm-training-v2-'+DATA.manifest_sha256;
+function complete(r){return r.change_type!==''&&r.confidence!=='';}
+function payload(){return {schema_version:2,batch_id:DATA.batch_id,manifest_sha256:DATA.manifest_sha256,annotation_source:'human review; not independently verified',exported_at:new Date().toISOString(),annotations:rows};}
+function validate(data){
+ if(data.schema_version!==2||data.batch_id!==DATA.batch_id||data.manifest_sha256!==DATA.manifest_sha256||!Array.isArray(data.annotations)||data.annotations.length!==rows.length)throw Error('Wrong review batch. Earlier pilot labels belong in the earlier form.');
+ const byId=new Map(data.annotations.map(r=>[r.id,r]));if(byId.size!==rows.length)throw Error('Duplicate IDs');
+ return rows.map(base=>{const r=byId.get(base.id);if(!r||r.city!==base.city||r.original_split!=='train')throw Error('Region identity mismatch');
+  if(r.change_type!==''&&!Object.hasOwn(types,r.change_type))throw Error('Invalid change type');
+  if(!['','high','medium','low'].includes(r.confidence))throw Error('Invalid confidence');
+  for(const k of ['region_before','region_after'])if(r[k]!==''&&!covers.includes(r[k]))throw Error('Invalid cover label');
+  if(typeof r.notes!=='string')throw Error('Invalid notes');
+  return {...base,...Object.fromEntries(editable.map(k=>[k,r[k]]))};});
+}
+function options(id,values){const blank=document.createElement('option');blank.value='';blank.textContent='Not reviewed';$(id).append(blank);for(const [value,text] of values){const option=document.createElement('option');option.value=value;option.textContent=text;$(id).append(option);}}
+options('change_type',Object.entries(types));options('confidence',['high','medium','low'].map(x=>[x,x]));for(const id of ['region_before','region_after'])options(id,covers.map(x=>[x,x]));
+try{const saved=localStorage.getItem(storeKey);if(saved)rows=validate(JSON.parse(saved));}catch(e){$('saveStatus').textContent='Autosave unavailable or invalid. Download JSON to preserve your work.';}
+function progress(){const city=rows[index].city;const cityRows=rows.filter(r=>r.city===city);$('progress').textContent=`${index+1}/${rows.length} | ${rows.filter(complete).length} reviewed | ${city}: ${cityRows.filter(complete).length}/${cityRows.length}`;}
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(payload()));$('saveStatus').textContent='Saved in this browser. Download JSON before closing or returning your labels.';}catch(e){$('saveStatus').textContent='Browser autosave unavailable. Download JSON to save your labels.';}}
+function edit(){for(const k of editable)rows[index][k]=$(k).value;persist();progress();}
+for(const k of editable)$(k).addEventListener('input',edit);
+for(const [i,r] of DATA.regions.entries()){const option=document.createElement('option');option.value=i;option.textContent=r.id;$('jump').append(option);}
+async function loadImage(src){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=src;});}
+async function draw(){
+ const token=++generation;const r=DATA.regions[index];const view=$('wide').checked?r.wide:r.local;
+ $('before').src=view.before;$('after').src=view.after;
+ if(!$('overlay').checked||Number($('opacity').value)===0)return;
+ const [before,after,mask]=await Promise.all([loadImage(view.before),loadImage(view.after),loadImage(view.mask)]);
+ if(token!==generation)return;
+ const overlay=document.createElement('canvas');overlay.width=mask.width;overlay.height=mask.height;const context=overlay.getContext('2d');context.drawImage(mask,0,0);
+ const pixels=context.getImageData(0,0,mask.width,mask.height);
+ for(let p=0;p<pixels.data.length;p+=4){const active=pixels.data[p]>127;pixels.data[p]=255;pixels.data[p+1]=0;pixels.data[p+2]=0;pixels.data[p+3]=active?Math.round(255*Number($('opacity').value)):0;}
+ context.putImageData(pixels,0,0);
+ for(const [name,image] of [['before',before],['after',after]]){const canvas=document.createElement('canvas');canvas.width=mask.width;canvas.height=mask.height;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);ctx.drawImage(overlay,0,0);$(name).src=canvas.toDataURL();}
+}
+function show(){const r=rows[index];$('title').textContent=r.id+' — training';$('jump').value=index;for(const k of editable)$(k).value=r[k];$('prev').disabled=index===0;$('next').disabled=index===rows.length-1;progress();draw().catch(()=>$('saveStatus').textContent='Could not display images. Reopen this HTML file.');}
+$('prev').onclick=()=>{if(index>0){index--;show();}};$('next').onclick=()=>{if(index<rows.length-1){index++;show();}};$('jump').onchange=()=>{index=Number($('jump').value);show();};
+$('unreviewed').onclick=()=>{for(let offset=1;offset<=rows.length;offset++){const candidate=(index+offset)%rows.length;if(!complete(rows[candidate])){index=candidate;show();return;}}};
+for(const k of ['wide','overlay','opacity'])$(k).addEventListener('input',()=>draw());
+function download(content,type,name){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('download').onclick=()=>download(JSON.stringify(payload(),null,2),'application/json','sentinel2_training_labels_batch1.json');
+$('csv').onclick=()=>{const fields=['id','city','original_split',...editable];const quote=x=>'"'+String(x??'').replaceAll('"','""')+'"';download('\ufeff'+[fields,...rows.map(r=>fields.map(k=>r[k]))].map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8','sentinel2_training_labels_batch1.csv');};
+$('restore').onchange=async event=>{try{const file=event.target.files[0];if(!file)return;const incoming=validate(JSON.parse(await file.text()));if(rows.some(r=>editable.some(k=>r[k]!==''))&&!confirm('Replace current labels with this downloaded file?'))return;rows=incoming;persist();show();}catch(e){alert(e.message);}};
+show();
+</script></html>

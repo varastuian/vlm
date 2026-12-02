@@ -1,0 +1,15 @@
+V3 TESTS — synthetic inputs only
+
+PASS: Python syntax (all scripts).
+PASS: RF training and annual prediction (CPU), artificial three-year dataset.
+PASS: XGBoost hist training and prediction (CPU), artificial three-year dataset.
+PASS: Spatial split, reference masking, valid-observation masking, threshold search.
+PASS: DINO PCA, interpolation and overlapping tile plumbing with synthetic tokens.
+PASS: QA mask exact equality to predicted gain pixels, PNG output and area calculation.
+PASS: QA persistent/provisional gain, east-half filtering and rejection of unsupported question.
+
+RF predicted 0.2560 km² gain in the synthetic experiment; XGBoost predicted 0.2562 km².
+Both QA answers matched their respective exact predicted rasters, not assumed truth.
+
+NOT TESTED: CUDA execution, GPU memory/performance, live DINO or U-Net weights in V3, actual Garmsar images, online reference download, Streamlit browser execution, live Ollama, actual accuracy improvements.
+The V2 tests/results are not V3 measurements.

@@ -1,0 +1,10 @@
+-r requirements.txt
+fastapi
+opencv-python-headless
+pandas
+python-multipart
+scikit-image
+streamlit>=1.49
+torch
+torchvision
+uvicorn

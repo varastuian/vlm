@@ -6,12 +6,12 @@
     "configurations": [
     
         {
-        "name": "Streamlit: frontend",
+        "name": "Streamlit: Garmsar downloads",
         "type": "debugpy",
         "request": "launch",
         "module": "streamlit",
-        "args": ["run", "frontend.py", "--server.headless", "true"],
-        "cwd": "${workspaceFolder}",
+        "args": ["run", "code/monthly_app.py", "--server.headless", "true"],
+        "cwd": "${workspaceFolder}/organized",
         "console": "integratedTerminal"
         }
     ]

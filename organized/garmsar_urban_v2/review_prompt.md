@@ -1,0 +1,3 @@
+# Optional VLM / human review
+
+For a region image from `review/`, compare the two annual RGB composites and the yellow candidate boundary. Use the corresponding `regions.json` entry as quantitative context. Describe visible evidence for new built-up land, exposed soil, vegetation, roadworks, rocky terrain, or uncertain/mixed change. Do not infer small buildings or construction dates that are not resolved. Return an assessment: likely built-up gain / likely false positive / uncertain; describe evidence and limitations. Treat the model assessment as a review suggestion, not a ground-truth label. Independently check high-resolution date-matched imagery where available.

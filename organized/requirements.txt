@@ -1,0 +1,12 @@
+earthengine-api
+filelock
+joblib
+matplotlib
+numpy
+Pillow
+planetary-computer
+pystac-client>=0.9
+rasterio
+requests
+scikit-learn
+scipy

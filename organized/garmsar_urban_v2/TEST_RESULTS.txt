@@ -1,0 +1,47 @@
+2026-12-01 15:48:55,914 | INFO | Data=/tmp/tmplrd_m84y/annual years=[2020, 2021, 2022] min_clear=5
+2026-12-01 15:48:55,935 | INFO | 2021 coverage 96.88%, clear counts [0.0, 10.0, 10.0, 10.0, 10.0], median band values [0.1599 0.16   0.1641 0.1599 0.1601 0.16   0.156  0.1599 0.16   0.1639
+ 0.1601]
+2026-12-01 15:48:56,921 | INFO | Torch 2.10.0+cpu device cpu
+2026-12-01 15:48:57,071 | INFO | U-Net exact checkpoint match: /tmp/project_ref/reference/urban_segmentation/models/final_model.pth
+2026-12-01 15:48:57,071 | INFO | Reference: /tmp/tmplrd_m84y/reference.tif (worldcover); metrics measure proxy agreement unless independent labels supplied
+2026-12-01 15:48:57,075 | INFO | train: valid labels=7068 urban=1672 nonurban=5396
+2026-12-01 15:48:57,075 | INFO | validation: valid labels=2976 urban=704 nonurban=2272
+2026-12-01 15:48:57,075 | INFO | test: valid labels=3348 urban=792 nonurban=2556
+2026-12-01 15:48:57,078 | INFO | Training rf_spectral (15 features)
+2026-12-01 15:48:57,078 | INFO | RF sampled labels: [1500, 1500]
+2026-12-01 15:48:57,279 | INFO | rf_spectral top importance: [('NDBI', 0.1992), ('B4', 0.1729), ('B11', 0.1651), ('B8', 0.1241), ('NDVI', 0.1228), ('BSI', 0.1141), ('MNDWI', 0.1009), ('B7', 0.0002), ('B3', 0.0002), ('B2', 0.0002)]
+2026-12-01 15:48:57,279 | INFO | Training rf_texture (18 features)
+2026-12-01 15:48:57,280 | INFO | RF sampled labels: [1500, 1500]
+2026-12-01 15:48:57,511 | INFO | rf_texture top importance: [('BSI', 0.1866), ('B11', 0.1672), ('NDVI', 0.1545), ('B4', 0.1314), ('B8', 0.125), ('MNDWI', 0.1186), ('NDBI', 0.1052), ('nir_local_std', 0.0075), ('optical_edge_density', 0.0026), ('edge_support', 0.0014)]
+2026-12-01 15:48:58,368 | INFO | U-Net tiles 1/1
+2026-12-01 15:48:58,661 | INFO | rf_spectral validation threshold 0.50 F1 1.000 IoU 1.000 AP 1.000
+2026-12-01 15:48:58,661 | INFO | rf_spectral test threshold 0.50 F1 1.000 IoU 1.000 AP 1.000
+2026-12-01 15:48:58,661 | INFO | rf_texture validation threshold 0.50 F1 1.000 IoU 1.000 AP 1.000
+2026-12-01 15:48:58,661 | INFO | rf_texture test threshold 0.50 F1 1.000 IoU 1.000 AP 1.000
+2026-12-01 15:48:58,661 | INFO | unet validation threshold 0.60 F1 0.510 IoU 0.342 AP 0.637
+2026-12-01 15:48:58,661 | INFO | unet test threshold 0.60 F1 0.472 IoU 0.309 AP 0.533
+2026-12-01 15:48:58,661 | INFO | fusion_texture validation threshold 0.50 F1 1.000 IoU 1.000 AP 1.000
+2026-12-01 15:48:58,661 | INFO | fusion_texture test threshold 0.50 F1 1.000 IoU 1.000 AP 1.000
+2026-12-01 15:48:58,661 | INFO | Selected rf_spectral using validation F1; threshold 0.50
+2026-12-01 15:48:58,661 | INFO | Processing 2020
+2026-12-01 15:48:58,669 | INFO | 2020 coverage 96.88%, clear counts [0.0, 10.0, 10.0, 10.0, 10.0], median band values [0.16   0.1601 0.1622 0.1598 0.1601 0.1601 0.1577 0.16   0.1601 0.1624
+ 0.1599]
+2026-12-01 15:48:59,521 | INFO | U-Net tiles 1/1
+2026-12-01 15:48:59,684 | INFO | 2020 urban 0.224 km² valid 1.488 km²
+2026-12-01 15:48:59,684 | INFO | Processing 2021
+2026-12-01 15:48:59,693 | INFO | 2021 coverage 96.88%, clear counts [0.0, 10.0, 10.0, 10.0, 10.0], median band values [0.1599 0.16   0.1641 0.1599 0.1601 0.16   0.156  0.1599 0.16   0.1639
+ 0.1601]
+2026-12-01 15:48:59,855 | INFO | 2021 urban 0.352 km² valid 1.488 km²
+2026-12-01 15:48:59,855 | INFO | Processing 2022
+2026-12-01 15:48:59,864 | INFO | 2022 coverage 96.88%, clear counts [0.0, 10.0, 10.0, 10.0, 10.0], median band values [0.1602 0.1598 0.1663 0.1599 0.16   0.1599 0.1536 0.1599 0.1599 0.1663
+ 0.16  ]
+2026-12-01 15:49:00,633 | INFO | U-Net tiles 1/1
+2026-12-01 15:49:00,794 | INFO | 2022 urban 0.480 km² valid 1.488 km²
+2026-12-01 15:49:00,797 | INFO | Change {'first': 2020, 'last': 2021, 'common_valid_km2': 1.488, 'gain_km2': 0.128, 'loss_km2': 0.0, 'net_km2': 0.128}
+2026-12-01 15:49:00,798 | INFO | Change {'first': 2021, 'last': 2022, 'common_valid_km2': 1.488, 'gain_km2': 0.128, 'loss_km2': 0.0, 'net_km2': 0.128}
+2026-12-01 15:49:00,799 | INFO | Change {'first': 2020, 'last': 2022, 'common_valid_km2': 1.488, 'gain_km2': 0.256, 'loss_km2': 0.0, 'net_km2': 0.256}
+2026-12-01 15:49:00,810 | INFO | 2020 coverage 96.88%, clear counts [0.0, 10.0, 10.0, 10.0, 10.0], median band values [0.16   0.1601 0.1622 0.1598 0.1601 0.1601 0.1577 0.16   0.1601 0.1624
+ 0.1599]
+2026-12-01 15:49:01,180 | INFO | Complete. Selected rf_spectral. Report=/tmp/tmplrd_m84y/output/report.json
+PASS: DINO feature plumbing with synthetic tokens (not pretrained model execution)
+PASS: helper tests, synthetic end-to-end, grid, QA, RF metrics, persistence and outputs, archived U-Net inference

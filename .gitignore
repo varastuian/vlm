@@ -30,3 +30,8 @@ data
 
 output/
 urban_segmentation-main/urban_segmentation-main/docs
+.venv-grest/
+models/dinov3_vits16/
+/dinov3_vitb16/
+models/remoteclip/
+models/anyup/
